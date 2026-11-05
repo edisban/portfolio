@@ -5,7 +5,7 @@ export const profile = {
   email: "ebantak@yahoo.gr",
   github: "https://github.com/edisban",
   linkedin: "https://www.linkedin.com/in/edis-bantak-26a2a0375/",
-  cv: "/EDIS_BANTAK_CV.pdf",
+  cv: "/EDIS_BANTAK_CV.pdf?v=3",
 };
 
 export const navLinks = [
