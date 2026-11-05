@@ -1,111 +1,112 @@
-import { useEffect } from "react";
+import { useState } from "react";
+import { motion } from "motion/react";
+import { projects } from "../data/projects";
+import { foundations, skillGroups } from "../data/skills";
+import { EASE } from "../lib/motion";
+import { Reveal, SectionHeading } from "./Motion";
 
-export default function Skills() {
-  useEffect(() => {
-    const fills = document.querySelectorAll(".bar .fill");
-
-    if (!("IntersectionObserver" in window)) {
-      fills.forEach((el) => {
-        const lvl = parseInt(el.dataset.level || "0", 10);
-        el.style.width = lvl + "%";
-      });
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const el = entry.target;
-            const lvl = parseInt(el.dataset.level || "0", 10);
-            el.style.width = lvl + "%";
-            obs.unobserve(el);
-          }
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    fills.forEach((el) => {
-      el.style.width = "0";
-      observer.observe(el);
-    });
-  }, []);
-
-  const skillGroups = [
-    {
-      title: "Frontend Engineering",
-      items: [
-        { name: "React", icon: "devicon-react-original colored", level: 90, label: "Advanced" },
-        {
-          name: "TypeScript",
-          icon: "devicon-typescript-plain colored",
-          level: 80,
-          label: "Advanced",
-        },
-        {
-          name: "JavaScript",
-          icon: "devicon-javascript-plain colored",
-          level: 85,
-          label: "Advanced",
-        },
-        { name: "HTML", icon: "devicon-html5-plain colored", level: 80, label: "Advanced" },
-        { name: "CSS", icon: "devicon-css3-plain colored", level: 78, label: "Advanced" },
-        {
-          name: "Testing (Vitest + React Testing Library)",
-          icon: "",
-          level: 75,
-          label: "Robust suites",
-        },
-      ],
-    },
-    {
-      title: "Backend & Data Platforms",
-      items: [
-        { name: "Spring Boot", icon: "devicon-spring-plain colored", level: 88, label: "Advanced" },
-        { name: "Java", icon: "devicon-java-plain colored", level: 85, label: "Advanced" },
-        { name: "PostgreSQL", icon: "devicon-postgresql-plain colored", level: 85, label: "Advanced" },
-        { name: "Redis", icon: "devicon-redis-plain colored", level: 80, label: "Caching & JWT" },
-        { name: "Flyway", icon: "", level: 72, label: "Versioned migrations" },
-      ],
-    },
-    {
-      title: "DevOps & Tools",
-      items: [
-        {
-          name: "Docker & Docker Compose",
-          icon: "devicon-docker-plain colored",
-          level: 85,
-          label: "Multi-service shipping",
-        },
-        { name: "CI/CD (GitHub Actions)", icon: "devicon-github-original", level: 78, label: "Automated pipelines" },
-        { name: "Git", icon: "devicon-git-plain colored", level: 85, label: "Team workflows" },
-      ],
-    },
-  ];
+function SkillRow({ skill, activeProject, delay }) {
+  const dimmed = activeProject && !skill.used.includes(activeProject);
+  const usedIn = projects.filter((p) => skill.used.includes(p.id)).map((p) => p.name);
 
   return (
-    <section id="skills">
-      <div className="kicker">Skills</div>
-      <h2>Technical Skills</h2>
-      {skillGroups.map((group) => (
-        <div key={group.title} className="skills-group">
-          <h3>{group.title}</h3>
-          <div className="skills">
-            {group.items.map(({ name, icon, level, label }) => (
-              <div key={name} className="skill">
-                <h4>
-                  {icon && <i className={icon} style={{ fontSize: "22px" }}></i>} {name}
-                </h4>
-                <div className="bar">
-                  <span className="fill" data-level={level}></span>
-                </div>
-                <small>{label}</small>
-              </div>
-            ))}
-          </div>
+    <li className={`skill-row ${dimmed ? "is-dimmed" : ""}`}>
+      <span className="skill-name">{skill.name}</span>
+      <span className="sr-only">Used in {usedIn.join(", ")}</span>
+      <span className="skill-dots" aria-hidden="true">
+        {projects.map((project, i) => {
+          const used = skill.used.includes(project.id);
+          return (
+            <motion.span
+              key={project.id}
+              className={`skill-dot ${used ? "is-used" : ""} ${
+                activeProject === project.id ? "is-active" : ""
+              }`}
+              style={{ "--p": project.accent }}
+              initial={{ scale: 0 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ type: "spring", stiffness: 420, damping: 20, delay: delay + i * 0.035 }}
+            />
+          );
+        })}
+      </span>
+    </li>
+  );
+}
+
+export default function Skills() {
+  const [activeProject, setActiveProject] = useState(null);
+
+  return (
+    <section id="skills" className="section">
+      <div className="container">
+        <SectionHeading
+          index="03"
+          kicker="Skills"
+          title="A stack proven in real code."
+          lead="Every skill below maps to the projects that use it. Select a project to see its stack."
+        />
+
+        <Reveal className="legend" y={14}>
+          {projects.map((project) => {
+            const active = activeProject === project.id;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                className={`legend-item ${active ? "is-active" : ""}`}
+                style={{ "--p": project.accent }}
+                aria-pressed={active}
+                onClick={() => setActiveProject(active ? null : project.id)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setActiveProject(project.id);
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === "mouse") setActiveProject(null);
+                }}
+              >
+                <span className="legend-dot" aria-hidden="true" />
+                {project.name}
+              </button>
+            );
+          })}
+        </Reveal>
+
+        <div className="skill-groups">
+          {skillGroups.map((group, g) => (
+            <motion.div
+              key={group.title}
+              className="skill-group"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+              transition={{ duration: 0.8, delay: (g % 2) * 0.1, ease: EASE }}
+            >
+              <h3>{group.title}</h3>
+              <ul>
+                {group.skills.map((skill, i) => (
+                  <SkillRow
+                    key={skill.name}
+                    skill={skill}
+                    activeProject={activeProject}
+                    delay={0.15 + i * 0.05}
+                  />
+                ))}
+              </ul>
+            </motion.div>
+          ))}
         </div>
-      ))}
+
+        <Reveal className="foundations" y={14}>
+          <span>Foundations</span>
+          <ul>
+            {foundations.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
     </section>
   );
 }
