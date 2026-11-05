@@ -20,6 +20,7 @@
   --muted: #9aa3ae;
   --faint: #6d7682;
   --accent: #6ef0c0;
+  --accent-2: #55b8ff;
   --accent-ink: #06231a;
   --net-rgb: 110, 240, 192;
   --glow: rgba(110, 240, 192, 0.1);
@@ -39,6 +40,7 @@
   --muted: #565f6a;
   --faint: #6c7581;
   --accent: #0a7a57;
+  --accent-2: #0b63b0;
   --accent-ink: #ffffff;
   --net-rgb: 10, 122, 87;
   --glow: rgba(10, 122, 87, 0.09);
@@ -548,6 +550,21 @@ h2 {
 .letter {
   display: inline-block;
   transform-origin: 0 100%;
+  --base: color-mix(in oklab, var(--accent-2) var(--t), var(--accent));
+  --peak: var(--text);
+  color: var(--base);
+  animation: nameWave 6.5s ease-in-out calc(2s + var(--i) * 0.07s) infinite;
+}
+
+@keyframes nameWave {
+  0%,
+  16%,
+  100% {
+    color: var(--base);
+  }
+  8% {
+    color: var(--peak);
+  }
 }
 
 .hero-line {
