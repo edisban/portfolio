@@ -136,7 +136,7 @@ export default function Header() {
         transition={{ duration: 0.8, ease: EASE }}
       >
         <a className="brand" href="#top" aria-label="Edis Bantak, back to top">
-          <img src="/eb.svg" alt="" width="30" height="30" />
+          <img src="/eb.svg?v=2" alt="" width="30" height="30" />
           <span>{profile.name}</span>
         </a>
 
