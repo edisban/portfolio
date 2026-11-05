@@ -1,91 +1,244 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from "motion/react";
+import { navLinks, profile } from "../data/profile";
+import { CloseIcon, MoonIcon, SunIcon } from "./Icons";
+import { EASE } from "../lib/motion";
+
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
+
+function storeTheme(theme) {
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // Private windows can block storage; the theme still applies for this visit.
+  }
+}
+
+function useActiveSection() {
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    const sections = navLinks
+      .map((link) => document.getElementById(link.id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((section) => observer.observe(section));
+
+    const home = document.getElementById("top");
+    const homeObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setActive("");
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    if (home) homeObserver.observe(home);
+
+    return () => {
+      observer.disconnect();
+      homeObserver.disconnect();
+    };
+  }, []);
+
+  return active;
+}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "dark");
+  const [theme, setTheme] = useState(currentTheme);
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection();
 
-  // Αλλάζει το theme και το αποθηκεύει
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
-  // Κλείνει το mobile menu όταν αλλάζει μέγεθος οθόνης
   useEffect(() => {
     const closeOnResize = () => {
-      if (window.innerWidth > 768) setOpen(false);
+      if (window.innerWidth > 900) setOpen(false);
     };
     window.addEventListener("resize", closeOnResize);
     return () => window.removeEventListener("resize", closeOnResize);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+
+  // The new theme grows out of the toggle as a circle where the browser can do it.
+  const toggleTheme = (event) => {
+    const next = theme === "light" ? "dark" : "light";
+    const apply = () => {
+      flushSync(() => setTheme(next));
+      document.documentElement.setAttribute("data-theme", next);
+      storeTheme(next);
+    };
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduced) {
+      apply();
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(apply);
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          {
+            duration: 650,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {});
+  };
+
   return (
-    <header>
-      <nav className="nav">
-        <div className="brand">
-          <div className="logo"></div>
-          <h1>Portfolio Edis Bandak</h1>
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+      <motion.div className="scroll-progress" style={{ scaleX: progress }} />
+
+      <motion.nav
+        className="nav container"
+        aria-label="Main"
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: EASE }}
+      >
+        <a className="brand" href="#top" aria-label="Edis Bantak, back to top">
+          <img src="/eb.svg" alt="" width="30" height="30" />
+          <span>{profile.name}</span>
+        </a>
+
+        <div className="nav-links">
+          {navLinks.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              className={active === link.id ? "is-active" : ""}
+              aria-current={active === link.id ? "true" : undefined}
+            >
+              {active === link.id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="nav-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                />
+              )}
+              <span className="nav-text">{link.label}</span>
+            </a>
+          ))}
         </div>
 
-        {/* Desktop menu */}
-        <div className="menu">
-          <a href="#about">About</a>
-          <a href="#education">Education</a>
-          <a href="#skills">Skills</a>
-          <a href="#projects">Projects</a>
-          <a href="#contact">Contact</a>
-
+        <div className="nav-actions">
           <button
-            className="theme-toggle"
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           >
-            {theme === "light" ? "🌙" : "🌓"}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme}
+                className="icon-swap"
+                initial={{ rotate: -80, opacity: 0, scale: 0.6 }}
+                animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                exit={{ rotate: 80, opacity: 0, scale: 0.6 }}
+                transition={{ duration: 0.22 }}
+              >
+                {theme === "light" ? <MoonIcon /> : <SunIcon />}
+              </motion.span>
+            </AnimatePresence>
           </button>
 
-          {/* Μόνο View CV */}
           <a
-            href="/EDIS_BANTAK_CV.pdf"
+            className="btn btn-primary btn-sm nav-cv"
+            href={profile.cv}
             target="_blank"
             rel="noopener noreferrer"
-            className="cta"
           >
             View CV
           </a>
+
+          <button
+            type="button"
+            className="icon-btn nav-burger"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? (
+              <CloseIcon />
+            ) : (
+              <span className="burger-lines" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            )}
+          </button>
         </div>
+      </motion.nav>
 
-        {/* Burger button */}
-        <button className="hamburger" onClick={() => setOpen(!open)}>
-          ☰
-        </button>
-      </nav>
-
-      {/* Mobile panel */}
-      <div className={`mobile-panel ${open ? "open" : ""}`}>
-        <a href="#about" onClick={() => setOpen(false)}>
-          About
-        </a>
-        <a href="#education" onClick={() => setOpen(false)}>
-          Education
-        </a>
-        <a href="#skills" onClick={() => setOpen(false)}>
-          Skills
-        </a>
-        <a href="#projects" onClick={() => setOpen(false)}>
-          Projects
-        </a>
-        <a href="#contact" onClick={() => setOpen(false)}>
-          Contact
-        </a>
-        {/* Μόνο View CV και στο mobile */}
-        <a
-          href="/EDIS_BANTAK_CV.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => setOpen(false)}
-        >
-          View CV
-        </a>
-      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            className="mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+          >
+            <div className="mobile-menu-inner">
+              {[...navLinks, { id: "cv", label: "View CV", href: profile.cv }].map((link, i) => (
+                <motion.a
+                  key={link.id}
+                  href={link.href ?? `#${link.id}`}
+                  target={link.href ? "_blank" : undefined}
+                  rel={link.href ? "noopener noreferrer" : undefined}
+                  onClick={() => setOpen(false)}
+                  initial={{ opacity: 0, x: -18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.4, delay: 0.04 * i, ease: EASE }}
+                >
+                  {link.label}
+                </motion.a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
