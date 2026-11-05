@@ -2,14 +2,11 @@ import { useEffect, useState } from "react";
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { heroPhrases, profile } from "../data/profile";
-import portrait from "../images/portrait.webp";
 import { ArrowIcon, DownIcon } from "./Icons";
 import { EASE } from "../lib/motion";
 import { Magnetic } from "./Motion";
@@ -68,49 +65,10 @@ function RotatingPhrase() {
   );
 }
 
-function Portrait() {
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const rotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-9, 9]), {
-    stiffness: 160,
-    damping: 18,
-  });
-  const rotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [8, -8]), {
-    stiffness: 160,
-    damping: 18,
-  });
-
-  const onPointerMove = (event) => {
-    if (event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
-    pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
-  };
-  const reset = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
-
-  return (
-    <motion.div
-      className="portrait"
-      initial={{ opacity: 0, scale: 0.92, clipPath: "inset(12% 12% 12% 12% round 28px)" }}
-      animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 28px)" }}
-      transition={{ duration: 1.3, delay: 0.35, ease: EASE }}
-      style={{ rotateX, rotateY, transformPerspective: 900 }}
-      onPointerMove={onPointerMove}
-      onPointerLeave={reset}
-    >
-      <img src={portrait} alt="Portrait of Edis Bantak" width="880" height="880" />
-    </motion.div>
-  );
-}
-
 export default function Hero() {
   // The hero is the first thing on the page, so raw scroll distance is enough.
   const { scrollY } = useScroll();
   const contentY = useTransform(scrollY, [0, 800], [0, 110]);
-  const visualY = useTransform(scrollY, [0, 800], [0, 46]);
   const fade = useTransform(scrollY, [0, 640], [1, 0]);
 
   const item = (delay) => ({
@@ -162,9 +120,6 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
-        <motion.div className="hero-visual" style={{ y: visualY, opacity: fade }}>
-          <Portrait />
-        </motion.div>
       </div>
 
       <motion.a
