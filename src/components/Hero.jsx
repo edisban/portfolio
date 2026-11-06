@@ -14,7 +14,6 @@ import NetworkCanvas from "./NetworkCanvas";
 
 function AnimatedName({ text }) {
   const words = text.split(" ");
-  const lastLetter = words.join("").length - 1;
 
   return (
     <h1 className="hero-name" aria-label={text}>
@@ -24,11 +23,8 @@ function AnimatedName({ text }) {
             <span className="letter-mask" key={`${char}-${c}`}>
               <motion.span
                 className="letter"
-                style={{
-                  // --i times the light wave; --t places the letter on the gradient.
-                  "--i": words.slice(0, w).join("").length + c,
-                  "--t": `${((words.slice(0, w).join("").length + c) / lastLetter) * 100}%`,
-                }}
+                // --i times the light wave across the letters.
+                style={{ "--i": words.slice(0, w).join("").length + c }}
                 initial={{ y: "115%", rotate: 8 }}
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ duration: 1, delay: 0.15 + w * 0.2 + c * 0.04, ease: EASE }}
