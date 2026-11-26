@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   AnimatePresence,
@@ -8,8 +8,11 @@ import {
   useSpring,
 } from "motion/react";
 import { navLinks, profile } from "../data/profile";
-import { CloseIcon, MoonIcon, SunIcon } from "./Icons";
+import { CloseIcon, MoonIcon, SearchIcon, SunIcon } from "./Icons";
+import { EVENTS, emit } from "../lib/events";
 import { EASE } from "../lib/motion";
+
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -64,6 +67,8 @@ export default function Header() {
   const [theme, setTheme] = useState(currentTheme);
   const [scrolled, setScrolled] = useState(false);
   const active = useActiveSection();
+  const themeButtonRef = useRef(null);
+  const toggleRef = useRef(null);
 
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
@@ -87,7 +92,7 @@ export default function Header() {
   }, [open]);
 
   // The new theme grows out of the toggle as a circle where the browser can do it.
-  const toggleTheme = (event) => {
+  const toggleTheme = () => {
     const next = theme === "light" ? "dark" : "light";
     const apply = () => {
       flushSync(() => setTheme(next));
@@ -101,7 +106,7 @@ export default function Header() {
       return;
     }
 
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = themeButtonRef.current.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     const radius = Math.hypot(
@@ -123,6 +128,17 @@ export default function Header() {
       })
       .catch(() => {});
   };
+
+  // The command palette can switch the theme too; it always uses the latest toggle.
+  useEffect(() => {
+    toggleRef.current = toggleTheme;
+  });
+
+  useEffect(() => {
+    const onToggle = () => toggleRef.current?.();
+    window.addEventListener(EVENTS.toggleTheme, onToggle);
+    return () => window.removeEventListener(EVENTS.toggleTheme, onToggle);
+  }, []);
 
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
@@ -162,6 +178,18 @@ export default function Header() {
 
         <div className="nav-actions">
           <button
+            type="button"
+            className="cmdk-trigger"
+            onClick={() => emit(EVENTS.openPalette)}
+            aria-label="Open command menu"
+            aria-keyshortcuts={IS_MAC ? "Meta+K" : "Control+K"}
+          >
+            <SearchIcon size={16} />
+            <kbd>{IS_MAC ? "⌘" : "Ctrl"} K</kbd>
+          </button>
+
+          <button
+            ref={themeButtonRef}
             type="button"
             className="icon-btn"
             onClick={toggleTheme}

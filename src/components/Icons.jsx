@@ -34,6 +34,13 @@ export const CloseIcon = (props) => (
   </Stroke>
 );
 
+export const SearchIcon = (props) => (
+  <Stroke {...props}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m20 20-4.2-4.2" />
+  </Stroke>
+);
+
 export const CopyIcon = (props) => (
   <Stroke {...props}>
     <rect x="9" y="9" width="11" height="11" rx="2" />
