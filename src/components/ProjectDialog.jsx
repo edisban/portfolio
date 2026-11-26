@@ -3,6 +3,8 @@ import { motion } from "motion/react";
 import ArchDiagram from "./ArchDiagram";
 import { ArrowIcon, CloseIcon, GitHubIcon } from "./Icons";
 import LanguageBar from "./LanguageBar";
+import { screenshotSrc } from "../lib/screenshots";
+import { lockScroll } from "../lib/scrollLock";
 import { EASE } from "../lib/motion";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -13,8 +15,7 @@ export default function ProjectDialog({ project, onClose }) {
 
   useEffect(() => {
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     closeRef.current?.focus();
 
     const onKeyDown = (event) => {
@@ -39,7 +40,7 @@ export default function ProjectDialog({ project, onClose }) {
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlock();
       previousFocus?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
@@ -87,6 +88,19 @@ export default function ProjectDialog({ project, onClose }) {
         <div className="dialog-diagram">
           <ArchDiagram arch={project.arch} name={project.name} delay={0.2} />
         </div>
+
+        {project.screenshots && (
+          <ul className="dialog-shots">
+            {project.screenshots.map((shot) => (
+              <li key={shot.key}>
+                <a href={screenshotSrc[shot.key]} target="_blank" rel="noopener noreferrer">
+                  <img src={screenshotSrc[shot.key]} alt={shot.alt} loading="lazy" width="1440" height="900" />
+                  <span>{shot.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="dialog-columns">
           <div>
