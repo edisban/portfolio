@@ -48,7 +48,7 @@ export default function Contact() {
   return (
     <section id="contact" className="section contact">
       <div className="container">
-        <SectionHeading index="06" kicker="Contact" title="Let's build something." />
+        <SectionHeading index="07" kicker="Contact" title="Let's build something." />
 
         <Reveal className="contact-email">
           <a href={`mailto:${profile.email}`}>{profile.email}</a>

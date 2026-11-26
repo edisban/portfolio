@@ -42,7 +42,7 @@ export default function Skills() {
     <section id="skills" className="section">
       <div className="container">
         <SectionHeading
-          index="03"
+          index="04"
           kicker="Skills"
           title="A stack proven in real code."
           lead="Every skill below maps to the projects that use it. Select a project to see its stack."

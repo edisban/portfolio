@@ -7,7 +7,7 @@ export default function Certificates() {
   return (
     <section id="certificates" className="section">
       <div className="container">
-        <SectionHeading index="05" kicker="Certificates" title="Always learning." />
+        <SectionHeading index="06" kicker="Certificates" title="Always learning." />
 
         <div className="certificates">
           {certificates.map((certificate, i) => (

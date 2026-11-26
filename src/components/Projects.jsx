@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { projectFilters, projects } from "../data/projects";
 import ArchDiagram from "./ArchDiagram";
@@ -7,6 +7,7 @@ import LanguageBar from "./LanguageBar";
 import { EASE, setSpotlight, useMediaQuery } from "../lib/motion";
 import { SectionHeading } from "./Motion";
 import ProjectDialog from "./ProjectDialog";
+import { EVENTS } from "../lib/events";
 
 function ProjectCard({ project, index, total, progress, stacked, onOpen }) {
   // As later cards slide over this one it recedes, which sells the stack.
@@ -100,6 +101,17 @@ function ProjectList({ items, onOpen }) {
 export default function Projects() {
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState(null);
+
+  // The command palette and the featured section open case studies by id.
+  useEffect(() => {
+    const onOpen = (event) => {
+      const project = projects.find((p) => p.id === event.detail);
+      if (project) setSelected(project);
+    };
+    window.addEventListener(EVENTS.openProject, onOpen);
+    return () => window.removeEventListener(EVENTS.openProject, onOpen);
+  }, []);
+
   const items =
     filter === "All" ? projects : projects.filter((p) => p.tags.includes(filter));
 
@@ -107,10 +119,10 @@ export default function Projects() {
     <section id="projects" className="section">
       <div className="container">
         <SectionHeading
-          index="02"
+          index="03"
           kicker="Selected work"
           title="Systems I've designed and shipped."
-          lead="Five full-stack applications, each with its own architecture, tests and pipeline. Open a case study for the engineering decisions."
+          lead="Six full-stack applications, each with its own architecture, tests and pipeline. Open a case study for the engineering decisions."
         />
 
         <div className="filters" role="group" aria-label="Filter projects by technology">

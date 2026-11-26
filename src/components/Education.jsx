@@ -14,7 +14,7 @@ export default function Education() {
   return (
     <section id="education" className="section">
       <div className="container">
-        <SectionHeading index="04" kicker="Education" title="Grounded in the fundamentals." />
+        <SectionHeading index="05" kicker="Education" title="Grounded in the fundamentals." />
 
         <div className="education-grid">
           <div className="timeline" ref={timelineRef}>
