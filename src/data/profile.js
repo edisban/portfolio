@@ -21,13 +21,15 @@ export const heroPhrases = [
   "Spring Boot services",
   "React interfaces",
   "AI-powered products",
-  "secure auth flows",
+  "event-driven systems",
+  "double-entry ledgers",
   "delivery pipelines",
 ];
 
 export const marqueeItems = [
-  "Java",
+  "Java 21",
   "Spring Boot",
+  "Spring Modulith",
   "React",
   "TypeScript",
   "Next.js",
@@ -35,24 +37,28 @@ export const marqueeItems = [
   "PostgreSQL",
   "pgvector",
   "Redis",
+  "RabbitMQ",
   "Python",
   "FastAPI",
+  "scikit-learn",
   "Docker",
   "GitHub Actions",
+  "Prometheus",
+  "Grafana",
   "Testcontainers",
   "Playwright",
 ];
 
 export const bio =
-  "I build products end to end: React and TypeScript at the front, Java and Spring Boot behind it, PostgreSQL and Redis underneath, and Python AI services where a feature needs them. Everything runs in containers, ships through automated pipelines, and is tested against real databases.";
+  "I build products end to end: React and TypeScript at the front, Java and Spring Boot behind it, PostgreSQL, Redis and RabbitMQ underneath, and Python services where a feature needs AI or machine learning. Everything runs in containers, ships through automated pipelines and is tested against real infrastructure.";
 
-// Each figure is backed by the public repositories: 30 (Vintique) + 20 (Rantevu)
-// integration tests are stated in the READMEs; the other suites are not counted.
+// Each figure is backed by the public repositories. Tests: Health Scan lists
+// 271 and Vintique 30 in their READMEs; the other suites are not counted.
 export const stats = [
-  { value: 5, suffix: "", label: "Full-stack apps on GitHub" },
-  { value: 5, suffix: "", label: "GitHub Actions pipelines" },
-  { value: 50, suffix: "+", label: "Integration tests on real databases" },
-  { value: 2, suffix: "", label: "AI-powered products" },
+  { value: 6, suffix: "", label: "Full-stack apps on GitHub" },
+  { value: 6, suffix: "", label: "GitHub Actions pipelines" },
+  { value: 300, suffix: "+", label: "Automated tests in two of them alone" },
+  { value: 3, suffix: "", label: "AI-powered products" },
 ];
 
 export const certificates = [
